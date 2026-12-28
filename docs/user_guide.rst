@@ -41,7 +41,7 @@ part of the AO simulation:
      - Real-time controller: loop gain, frame rate, delay
 
 For full parameter descriptions, see the
-`TIPTOP parameter documentation <https://tiptopdoc.readthedocs.io/en/latest/parameterFile.html>`_.
+`TIPTOP parameter documentation <https://astro-tiptop-services.github.io/astro-tiptop-services/docs/orion/parameterfiles>`_.
 
 
 Tuple indexing
