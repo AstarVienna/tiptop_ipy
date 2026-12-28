@@ -3,7 +3,7 @@ Integration test: generate a PSF for every instrument template and verify
 that the returned FITS dimensions match the config.
 
 Run with:
-    pytest tiptop_ipy/tests/test_all_instruments.py --network -v -s
+    pytest tiptop_ipy/tests/test_all_instruments.py -m webtest -v -s
 """
 import time
 

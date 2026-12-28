@@ -56,9 +56,9 @@ build-backend = "poetry.core.masonry.api"
 
 [tool.pytest.ini_options]
 testpaths = ["tiptop_ipy/tests"]
-addopts = "--strict-markers"
+addopts = "--strict-markers -m 'not webtest'"
 markers = [
-    "webtest: marks tests as requiring network (deselect with '-m \"not webtest\"')",
+    "webtest: marks tests as requiring network (not run by default, select with '-m webtest')",
 ]
 
 [tool.coverage.report]
