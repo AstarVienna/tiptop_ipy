@@ -12,6 +12,8 @@ Major refactoring release.
   ``tt["atmosphere", "Seeing"] = 0.6``
 - ``TipTopResult`` class wrapping FITS results with ``.psf``, ``.x``, ``.y``
   properties, ``.plot()``, ``.nearest_psf()``, and Jupyter display
+- ``TipTopResult.get_strehl()`` and ``.get_fwhm()`` — Strehl ratio and FWHM for
+  any wavelength
 - ``diff()`` — see what changed from the template
 - ``reset()`` — restore original template values
 - ``save()`` / ``load()`` — save and load ``.ini`` files
@@ -26,7 +28,11 @@ Major refactoring release.
 
 - Fixed leading space in TIPTOP server URL
 - Fixed INI parser handling of ``=`` in values, ``#`` comments, ``None`` replacement
+- Fixed numpy arrays and scalars in the config being written as invalid values
 - Fixed ``list_instruments()`` to return sorted names without ``.ini`` extension
+
+- Fixed ``TipTopResult.x``, ``.y`` and ``.nearest_psf()`` for results from the
+  University of Vienna server, which returns the positions in a ``LAYER_MAP`` table
 
 **Breaking changes:**
 

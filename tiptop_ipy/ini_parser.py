@@ -8,6 +8,9 @@ sometimes have '=' inside string values.
 import ast
 import re
 
+import numpy as np
+from astropy import units as u
+
 
 def parse_ini(path_or_string):
     """Parse a TIPTOP .ini file into nested dict {section: {key: value}}.
@@ -185,8 +188,35 @@ def _parse_list(raw):
     return [_parse_value(e) for e in elements]
 
 
+def to_builtin(value):
+    """Convert numpy arrays and scalars to plain Python lists and numbers.
+
+    Lists, tuples and dicts are converted recursively, tuples become lists.
+    Any other value is returned unchanged.
+
+    Raises
+    ------
+    TypeError
+        If `value` is or contains an astropy Quantity, because the unit would
+        be lost.
+    """
+    if isinstance(value, u.Quantity):
+        raise TypeError(
+            f"Config values cannot have units, got {value!r}. Convert it to "
+            "the unit TIPTOP expects and pass the plain value."
+        )
+    if isinstance(value, (np.ndarray, np.generic)):
+        return value.tolist()
+    if isinstance(value, (list, tuple)):
+        return [to_builtin(item) for item in value]
+    if isinstance(value, dict):
+        return {key: to_builtin(val) for key, val in value.items()}
+    return value
+
+
 def _format_value(value):
     """Format a Python value for INI output."""
+    value = to_builtin(value)
     if value is None:
         return "None"
     if isinstance(value, bool):

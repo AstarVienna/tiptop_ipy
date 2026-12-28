@@ -18,7 +18,9 @@ class TipTopResult:
     - [4] ImageHDU ``Final PSFs profiles`` — radial profiles
 
     For multi-wavelength requests, there is one PSF CUBE HDU per wavelength.
-    Coordinates are stored in the PSF CUBE header cards (CCX0000, CCY0000, ...).
+    Coordinates are stored either in the PSF CUBE header cards (CCX0000,
+    CCY0000, ...) or in a table extension called ``LAYER_MAP`` (columns ``x``,
+    ``y`` and ``layer``), as returned by the University of Vienna server.
 
     Parameters
     ----------
@@ -38,6 +40,7 @@ class TipTopResult:
         self._diffraction_index = None
         self._profile_index = None
         self._psd_index = None
+        self._layer_map_index = None
         self._detect_structure()
 
     def _detect_structure(self):
@@ -47,6 +50,10 @@ class TipTopResult:
         """
         for i, hdu in enumerate(self.hdulist):
             if i == 0:
+                continue
+            if (isinstance(hdu, fits.BinTableHDU)
+                    and hdu.name.upper() == "LAYER_MAP"):
+                self._layer_map_index = i
                 continue
             if not isinstance(hdu, fits.ImageHDU) or hdu.data is None:
                 continue
@@ -67,6 +74,24 @@ class TipTopResult:
                 # Fallback heuristic: 3D data is a PSF cube
                 if hdu.data.ndim == 3 and hdu.data.shape[1] == hdu.data.shape[2]:
                     self._psf_indices.append(i)
+
+    def _read_coordinates(self):
+        """Read PSF coordinates from the header cards or the layer map.
+
+        TIPTOP itself writes the coordinates to the PSF CUBE header, while the
+        University of Vienna server returns them in a ``LAYER_MAP`` table.
+        """
+        xs, ys = self._read_coordinates_from_header()
+        if len(xs) == 0 and self._layer_map_index is not None:
+            return self._read_coordinates_from_layer_map()
+        return xs, ys
+
+    def _read_coordinates_from_layer_map(self):
+        """Read PSF coordinates from the LAYER_MAP table, in layer order."""
+        table = self.hdulist[self._layer_map_index].data
+        order = np.argsort(table["layer"])
+        return (np.array(table["x"][order], dtype=float),
+                np.array(table["y"][order], dtype=float))
 
     def _read_coordinates_from_header(self):
         """Read PSF coordinates from the PSF CUBE header cards."""
@@ -128,13 +153,13 @@ class TipTopResult:
     @property
     def x(self):
         """X-axis coordinates of PSF positions in arcsec."""
-        xs, _ = self._read_coordinates_from_header()
+        xs, _ = self._read_coordinates()
         return xs
 
     @property
     def y(self):
         """Y-axis coordinates of PSF positions in arcsec."""
-        _, ys = self._read_coordinates_from_header()
+        _, ys = self._read_coordinates()
         return ys
 
     @property
@@ -144,33 +169,71 @@ class TipTopResult:
 
     @property
     def strehl(self):
-        """Strehl ratios for each position (from PSF CUBE header)."""
-        if not self._psf_indices:
-            return np.array([])
-        header = self.hdulist[self._psf_indices[0]].header
-        values = []
-        for j in range(10000):
-            key = f"SR{j:04d}"
-            if key in header:
-                values.append(header[key])
-            else:
-                break
-        return np.array(values, dtype=float)
+        """Strehl ratios for each position, for the first wavelength.
+
+        Use :meth:`get_strehl` for other wavelengths.
+        """
+        return self.get_strehl()
 
     @property
     def fwhm(self):
-        """FWHM values in mas for each position (from PSF CUBE header)."""
+        """FWHM values in mas for each position, for the first wavelength.
+
+        Use :meth:`get_fwhm` for other wavelengths.
+        """
+        return self.get_fwhm()
+
+    def get_strehl(self, wavelength_index=0):
+        """Get Strehl ratios for a specific wavelength index.
+
+        Parameters
+        ----------
+        wavelength_index : int
+            Index into the list of wavelength channels.
+
+        Returns
+        -------
+        strehl : np.ndarray
+            Strehl ratio for each position.
+        """
+        return self._read_header_values("SR", wavelength_index)
+
+    def get_fwhm(self, wavelength_index=0):
+        """Get FWHM values for a specific wavelength index.
+
+        Parameters
+        ----------
+        wavelength_index : int
+            Index into the list of wavelength channels.
+
+        Returns
+        -------
+        fwhm : np.ndarray
+            FWHM in mas for each position.
+        """
+        return self._read_header_values("FWHM", wavelength_index)
+
+    def _read_header_values(self, prefix, wavelength_index):
+        """Read the numbered header cards of a PSF cube, e.g. SR0000, ..."""
         if not self._psf_indices:
             return np.array([])
-        header = self.hdulist[self._psf_indices[0]].header
+        header = self._psf_hdu(wavelength_index).header
         values = []
         for j in range(10000):
-            key = f"FWHM{j:04d}"
-            if key in header:
-                values.append(header[key])
-            else:
+            key = f"{prefix}{j:04d}"
+            if key not in header:
                 break
+            values.append(header[key])
         return np.array(values, dtype=float)
+
+    def _psf_hdu(self, wavelength_index):
+        """Return the PSF CUBE HDU for a specific wavelength index."""
+        if wavelength_index >= len(self._psf_indices):
+            raise IndexError(
+                f"wavelength_index {wavelength_index} out of range "
+                f"(have {len(self._psf_indices)} channels)"
+            )
+        return self.hdulist[self._psf_indices[wavelength_index]]
 
     def psf_cube(self, wavelength_index=0):
         """Get PSF cube for a specific wavelength index.
@@ -185,12 +248,7 @@ class TipTopResult:
         data : np.ndarray
             PSF cube or image.
         """
-        if wavelength_index >= len(self._psf_indices):
-            raise IndexError(
-                f"wavelength_index {wavelength_index} out of range "
-                f"(have {len(self._psf_indices)} channels)"
-            )
-        return self.hdulist[self._psf_indices[wavelength_index]].data
+        return self._psf_hdu(wavelength_index).data
 
     def nearest_psf(self, x, y, wavelength_index=0):
         """Return the PSF nearest to (x, y) in arcsec.

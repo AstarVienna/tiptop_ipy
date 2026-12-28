@@ -90,6 +90,10 @@ Request PSFs at multiple wavelengths by providing a list:
    h_psf = result.psf_cube(1)  # H-band
    k_psf = result.psf_cube(2)  # K-band
 
+   # Strehl ratio and FWHM for each position
+   result.get_strehl(2)  # K-band
+   result.get_fwhm(2)    # K-band
+
 
 Multi-position PSFs
 -------------------
