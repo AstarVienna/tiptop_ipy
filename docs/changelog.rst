@@ -12,6 +12,8 @@ Major refactoring release.
   ``tt["atmosphere", "Seeing"] = 0.6``
 - ``TipTopResult`` class wrapping FITS results with ``.psf``, ``.x``, ``.y``
   properties, ``.plot()``, ``.nearest_psf()``, and Jupyter display
+- ``TipTopResult.get_strehl()`` and ``.get_fwhm()`` — Strehl ratio and FWHM for
+  any wavelength
 - ``diff()`` — see what changed from the template
 - ``reset()`` — restore original template values
 - ``save()`` / ``load()`` — save and load ``.ini`` files

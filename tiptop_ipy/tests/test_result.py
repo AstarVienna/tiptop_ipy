@@ -222,3 +222,27 @@ class TestLayerMap:
         hdulist.append(_make_mock_server_hdulist()["LAYER_MAP"])
         result = TipTopResult(hdulist)
         np.testing.assert_array_equal(result.x, [0, 5])
+
+
+class TestMetricsPerWavelength:
+    @pytest.fixture
+    def result(self):
+        return TipTopResult(
+            _make_mock_server_hdulist(wavelengths=(1.25, 1.65, 2.15)))
+
+    def test_get_strehl(self, result):
+        np.testing.assert_allclose(result.get_strehl(0), [0.2, 0.21, 0.22])
+        np.testing.assert_allclose(result.get_strehl(2), [0.4, 0.41, 0.42])
+
+    def test_get_fwhm(self, result):
+        np.testing.assert_allclose(result.get_fwhm(0), [10, 10.1, 10.2])
+        np.testing.assert_allclose(result.get_fwhm(2), [12, 12.1, 12.2])
+
+    def test_properties_return_first_wavelength(self, result):
+        np.testing.assert_array_equal(result.strehl, result.get_strehl(0))
+        np.testing.assert_array_equal(result.fwhm, result.get_fwhm(0))
+
+    @pytest.mark.parametrize("method", ["get_strehl", "get_fwhm"])
+    def test_out_of_range(self, result, method):
+        with pytest.raises(IndexError, match="out of range"):
+            getattr(result, method)(3)

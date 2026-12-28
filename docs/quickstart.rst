@@ -166,6 +166,8 @@ first and will raise ``ValueError`` if there are errors.
    result.n_wavelengths  # e.g. 3
    result.psf_cube(0)    # first wavelength
    result.psf_cube(1)    # second wavelength
+   result.get_strehl(1)  # Strehl ratios for second wavelength
+   result.get_fwhm(1)    # FWHM for second wavelength
 
    # Save to FITS
    result.writeto("my_psf.fits", overwrite=True)
