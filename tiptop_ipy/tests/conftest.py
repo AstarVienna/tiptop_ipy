@@ -11,13 +11,9 @@ def pytest_addoption(parser):
     )
 
 
-def pytest_configure(config):
-    config.addinivalue_line("markers", "network: mark test as requiring network access")
-
-
 def pytest_collection_modifyitems(config, items):
     if not config.getoption("--network"):
         skip_network = pytest.mark.skip(reason="need --network option to run")
         for item in items:
-            if "network" in item.keywords:
+            if "webtest" in item.keywords:
                 item.add_marker(skip_network)

@@ -26,7 +26,7 @@ SERVER_UNSUPPORTED = {
 SERVER_FLAKY = {"MAVIS"}
 
 
-@pytest.mark.network
+@pytest.mark.webtest
 @pytest.mark.parametrize("instrument", ALL_INSTRUMENTS)
 def test_instrument_psf_dimensions(instrument):
     """Generate a PSF and check the FITS image dimensions match the config."""

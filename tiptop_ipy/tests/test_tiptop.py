@@ -253,7 +253,7 @@ class TestIniContents:
         assert "[atmosphere]" in ini
 
 
-@pytest.mark.network
+@pytest.mark.webtest
 class TestServerIntegration:
     """These tests require network access to the ESO TIPTOP server."""
 
