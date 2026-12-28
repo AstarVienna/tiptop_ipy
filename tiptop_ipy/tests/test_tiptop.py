@@ -255,7 +255,7 @@ class TestIniContents:
 
 @pytest.mark.webtest
 class TestServerIntegration:
-    """These tests require network access to the ESO TIPTOP server."""
+    """These tests require network access to the TIPTOP server."""
 
     def test_generate_psf_eris(self):
         tt = TipTop("ERIS")
