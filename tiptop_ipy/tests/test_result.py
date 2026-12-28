@@ -53,6 +53,36 @@ def _make_mock_hdulist(n_positions=3, n_wavelengths=1, size=64):
     return fits.HDUList(hdus)
 
 
+def _make_mock_server_hdulist(positions=((0, 0), (15, 0), (0, 10)),
+                              wavelengths=(1.65,), size=64):
+    """Create a mock HDUList matching the University of Vienna server output.
+
+    Format: PrimaryHDU + LAYER_MAP table + one PSF cube per wavelength.
+    Pixel values of each PSF are set to the layer number.
+    """
+    x, y = np.array(positions, dtype=float).T
+    layers = np.arange(len(x))
+    hdus = [
+        fits.PrimaryHDU(),
+        fits.BinTableHDU.from_columns([
+            fits.Column(name="x", format="D", array=x),
+            fits.Column(name="y", format="D", array=y),
+            fits.Column(name="layer", format="J", array=layers),
+        ], name="LAYER_MAP"),
+    ]
+
+    for wi, wave in enumerate(wavelengths):
+        data = np.ones((len(x), size, size)) * layers[:, None, None]
+        hdu = fits.ImageHDU(data=data, name=f"PSF_{wave:.2f}um")
+        hdu.header["WAVE0"] = wave
+        for j in layers:
+            hdu.header[f"SR{j:04d}"] = 0.2 + wi * 0.1 + j * 0.01
+            hdu.header[f"FWHM{j:04d}"] = 10.0 + wi + j * 0.1
+        hdus.append(hdu)
+
+    return fits.HDUList(hdus)
+
+
 class TestTipTopResult:
     def test_detect_structure(self):
         hdulist = _make_mock_hdulist(n_positions=3, n_wavelengths=2)
@@ -157,3 +187,38 @@ class TestTipTopResult:
         assert fig is not None
         import matplotlib.pyplot as plt
         plt.close(fig)
+
+
+class TestLayerMap:
+    """Coordinates from the LAYER_MAP table of the Vienna server."""
+
+    def test_coordinates(self):
+        result = TipTopResult(_make_mock_server_hdulist())
+        np.testing.assert_array_equal(result.x, [0, 15, 0])
+        np.testing.assert_array_equal(result.y, [0, 0, 10])
+
+    def test_coordinates_follow_layer_order(self):
+        hdulist = _make_mock_server_hdulist()
+        table = hdulist["LAYER_MAP"]
+        table.data = table.data[::-1]
+        result = TipTopResult(hdulist)
+        np.testing.assert_array_equal(result.x, [0, 15, 0])
+        np.testing.assert_array_equal(result.y, [0, 0, 10])
+
+    @pytest.mark.parametrize("x, y, layer", [(1, 1, 0), (14, 1, 1), (0, 9, 2)])
+    def test_nearest_psf(self, x, y, layer):
+        result = TipTopResult(_make_mock_server_hdulist())
+        psf = result.nearest_psf(x, y)
+        assert psf.shape == (64, 64)
+        assert (psf == layer).all()
+
+    def test_repr_shows_positions(self):
+        result = TipTopResult(_make_mock_server_hdulist())
+        assert "3 position(s)" in repr(result)
+        assert "3 position(s)" in result._repr_html_()
+
+    def test_header_takes_precedence(self):
+        hdulist = _make_mock_hdulist(n_positions=2)
+        hdulist.append(_make_mock_server_hdulist()["LAYER_MAP"])
+        result = TipTopResult(hdulist)
+        np.testing.assert_array_equal(result.x, [0, 5])

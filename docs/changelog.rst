@@ -28,6 +28,9 @@ Major refactoring release.
 - Fixed INI parser handling of ``=`` in values, ``#`` comments, ``None`` replacement
 - Fixed ``list_instruments()`` to return sorted names without ``.ini`` extension
 
+- Fixed ``TipTopResult.x``, ``.y`` and ``.nearest_psf()`` for results from the
+  University of Vienna server, which returns the positions in a ``LAYER_MAP`` table
+
 **Breaking changes:**
 
 - ``TipTopConnection`` still works as an alias but ``TipTop`` is the new name
