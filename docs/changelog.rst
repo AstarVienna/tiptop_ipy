@@ -28,6 +28,7 @@ Major refactoring release.
 
 - Fixed leading space in TIPTOP server URL
 - Fixed INI parser handling of ``=`` in values, ``#`` comments, ``None`` replacement
+- Fixed numpy arrays and scalars in the config being written as invalid values
 - Fixed ``list_instruments()`` to return sorted names without ``.ini`` extension
 
 - Fixed ``TipTopResult.x``, ``.y`` and ``.nearest_psf()`` for results from the

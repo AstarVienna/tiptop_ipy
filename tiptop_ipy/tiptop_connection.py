@@ -8,7 +8,7 @@ import numpy as np
 import astropy.units as u
 
 from . import utils
-from .ini_parser import parse_ini, write_ini
+from .ini_parser import parse_ini, to_builtin, write_ini
 from .result import TipTopResult
 from .validation import validate_config
 
@@ -133,7 +133,10 @@ class TipTop:
 
         tt["atmosphere", "Seeing"] = 0.6
         tt["atmosphere"] = {"Seeing": 0.6, ...}  # replace whole section
+
+        Numpy arrays and scalars are converted to lists and plain numbers.
         """
+        value = to_builtin(value)
         if isinstance(key, tuple):
             section, param = key
             if section not in self._config:

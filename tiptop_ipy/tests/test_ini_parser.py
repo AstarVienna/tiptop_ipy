@@ -1,4 +1,6 @@
 """Tests for the INI parser module."""
+import astropy.units as u
+import numpy as np
 import pytest
 from tiptop_ipy.ini_parser import parse_ini, write_ini
 
@@ -149,3 +151,26 @@ class TestWriteIni:
         parsed = parse_ini(ini_str)
         assert parsed["sensor_LO"]["noNoise"] is False
         assert parsed["sensor_LO"]["filtZernikeCov"] is True
+
+    @pytest.mark.parametrize("value, expected", [
+        (np.array([0.2, 0.8]), "[0.2, 0.8]"),
+        (np.array([1, 2]), "[1, 2]"),
+        (np.array([[0.0, 1.0], [2.0, 3.0]]), "[[0.0, 1.0], [2.0, 3.0]]"),
+        ([np.float64(1.5), np.float64(2.5)], "[1.5, 2.5]"),
+        ((1.5, 2.5), "[1.5, 2.5]"),
+        (np.float64(0.6), "0.6"),
+        (np.int64(3), "3"),
+        (np.bool_(True), "True"),
+    ])
+    def test_numpy_values(self, value, expected):
+        ini = write_ini({"section": {"key": value}})
+        assert f"key = {expected}\n" in ini
+
+    @pytest.mark.parametrize("value", [
+        0.6 * u.arcsec,
+        [1, 2] * u.km,
+        [1 * u.km, 2 * u.km],
+    ])
+    def test_quantity_raises(self, value):
+        with pytest.raises(TypeError, match="cannot have units"):
+            write_ini({"section": {"key": value}})

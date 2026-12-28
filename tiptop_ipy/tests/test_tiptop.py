@@ -1,4 +1,5 @@
 """Tests for the TipTop main class."""
+import numpy as np
 import pytest
 import astropy.units as u
 from tiptop_ipy import TipTop, TipTopConnection
@@ -60,6 +61,36 @@ class TestTupleIndexing:
         tt = TipTop("MICADO_SCAO")
         tt["new_section", "key"] = 42
         assert tt["new_section", "key"] == 42
+
+
+class TestNumpyValues:
+    def test_array_is_stored_as_list(self):
+        tt = TipTop("MICADO_SCAO")
+        tt["atmosphere", "Cn2Weights"] = np.array([0.2, 0.8])
+        assert tt["atmosphere", "Cn2Weights"] == [0.2, 0.8]
+        assert "Cn2Weights = [0.2, 0.8]" in tt.ini_contents
+
+    def test_array_in_section(self):
+        tt = TipTop("MICADO_SCAO")
+        tt["DM"] = {"NumberActuators": np.array([40])}
+        assert tt["DM"] == {"NumberActuators": [40]}
+
+    def test_diff_and_repr_work_with_array(self):
+        tt = TipTop("MICADO_SCAO")
+        old = tt["atmosphere", "Cn2Weights"]
+        tt["atmosphere", "Cn2Weights"] = np.array([0.2, 0.8])
+        assert tt.diff() == {"atmosphere": {"Cn2Weights": (old, [0.2, 0.8])}}
+        assert "1 changed" in repr(tt)
+
+    def test_wavelengths_from_quantity_are_plain_floats(self):
+        tt = TipTop("MICADO_SCAO")
+        tt.wavelengths = [1.2, 2.15] * u.um
+        assert "np.float64" not in tt.ini_contents
+
+    def test_quantity_raises(self):
+        tt = TipTop("MICADO_SCAO")
+        with pytest.raises(TypeError, match="cannot have units"):
+            tt["atmosphere", "Seeing"] = 0.6 * u.arcsec
 
 
 class TestDiffAndReset:
