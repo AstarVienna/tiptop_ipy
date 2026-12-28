@@ -4,7 +4,7 @@ Installation
 Requirements
 ------------
 
-- Python 3.9+
+- Python 3.12+
 - numpy
 - astropy
 - matplotlib
@@ -17,14 +17,14 @@ Install from GitHub
 
 .. code-block:: bash
 
-   pip install git+https://github.com/astronomyk/tiptop_ipy.git
+   pip install git+https://github.com/AstarVienna/tiptop_ipy.git
 
 Install for development
 -----------------------
 
 .. code-block:: bash
 
-   git clone https://github.com/astronomyk/tiptop_ipy.git
+   git clone https://github.com/AstarVienna/tiptop_ipy.git
    cd tiptop_ipy
    pip install -e .
 

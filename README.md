@@ -83,4 +83,4 @@ For details on the TIPTOP configuration parameters, see the
 [TIPTOP documentation](https://tiptopdoc.readthedocs.io/en/latest/parameterFile.html).
 
 For bug reports and feature requests, please use the
-[GitHub issues page](https://github.com/astronomyk/tiptop_ipy/issues).
+[GitHub issues page](https://github.com/AstarVienna/tiptop_ipy/issues).
