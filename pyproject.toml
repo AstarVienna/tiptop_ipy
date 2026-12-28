@@ -3,22 +3,13 @@ name = "tiptop_ipy"
 version = "0.2.0"
 description = "A Python wrapper for the ESO TIPTOP adaptive optics PSF simulation microservice"
 readme = "README.md"
-requires-python = ">=3.12,<3.15"
+requires-python = ">=3.12,<3.16"
 license = "GPL-3.0-or-later"
 authors = [
     {name = "The TIPTOP team, wrapped by Kieran Leschinski", email = "kieran.leschinski@univie.ac.at"},
 ]
 keywords = ["astronomy", "adaptive optics", "PSF", "TIPTOP", "ESO"]
-classifiers = [
-    "Development Status :: 4 - Beta",
-    "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: 3.13",
-    "Programming Language :: Python :: 3.14",
-    "Operating System :: OS Independent",
-    "Intended Audience :: Science/Research",
-    "Topic :: Scientific/Engineering :: Astronomy",
-]
+dynamic = ["classifiers"]
 dependencies = [
     "numpy (>=2.2.6,<3.0.0)",
     "astropy (>=7.0.2,<9.0.0)",
@@ -32,6 +23,16 @@ dependencies = [
 Repository = "https://github.com/AstarVienna/tiptop_ipy"
 Documentation = "https://tiptop-ipy.readthedocs.io"
 "Bug Tracker" = "https://github.com/AstarVienna/tiptop_ipy/issues"
+
+
+[tool.poetry]
+# Poetry adds the classifiers for the supported Python versions
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Operating System :: OS Independent",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Astronomy",
+]
 
 
 [dependency-groups]
