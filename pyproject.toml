@@ -1,65 +1,66 @@
-[build-system]
-requires = ["setuptools>=64", "wheel"]
-build-backend = "setuptools.build_meta"
-
 [project]
 name = "tiptop_ipy"
 version = "0.2.0"
 description = "A Python wrapper for the ESO TIPTOP adaptive optics PSF simulation microservice"
 readme = "README.md"
+requires-python = ">=3.12,<3.16"
 license = "GPL-3.0-or-later"
-requires-python = ">=3.9"
 authors = [
     {name = "The TIPTOP team, wrapped by Kieran Leschinski", email = "kieran.leschinski@univie.ac.at"},
 ]
 keywords = ["astronomy", "adaptive optics", "PSF", "TIPTOP", "ESO"]
+dynamic = ["classifiers"]
+dependencies = [
+    "numpy (>=2.2.6,<3.0.0)",
+    "astropy (>=7.0.2,<9.0.0)",
+    "matplotlib (>=3.10.9,<4.0.0)",
+    "pyyaml (>=6.0.3,<7.0.0)",
+    "requests (>=2.32.5,<3.0.0)",
+    "requests-toolbelt (>=1.0.0,<2.0.0)",
+]
+
+[project.urls]
+Repository = "https://github.com/AstarVienna/tiptop_ipy"
+Documentation = "https://tiptop-ipy.readthedocs.io"
+"Bug Tracker" = "https://github.com/AstarVienna/tiptop_ipy/issues"
+
+
+[tool.poetry]
+# Poetry adds the classifiers for the supported Python versions
 classifiers = [
     "Development Status :: 4 - Beta",
-    "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: 3.13",
     "Operating System :: OS Independent",
     "Intended Audience :: Science/Research",
     "Topic :: Scientific/Engineering :: Astronomy",
 ]
-dependencies = [
-    "numpy",
-    "astropy",
-    "matplotlib",
-    "PyYAML",
-    "requests",
-    "requests_toolbelt",
+
+
+[dependency-groups]
+test = [
+    "pytest (>=9.1.1,<10.0.0)",
+    "pytest-cov (>=7.1.0,<8.0.0)",
+]
+docs = [
+    "sphinx (>=9.1.0,<10.0.0)",
+    "sphinx-rtd-theme (>=3.1.0,<4.0.0)",
 ]
 
-[project.urls]
-Homepage = "https://github.com/astronomyk/tiptop_ipy"
-Documentation = "https://tiptop-ipy.readthedocs.io"
-Repository = "https://github.com/astronomyk/tiptop_ipy"
-Issues = "https://github.com/astronomyk/tiptop_ipy/issues"
+# There is no PEP-compliant way to mark a dependency group as optional.
+[tool.poetry.group.docs]
+optional = true
 
-[project.optional-dependencies]
-dev = [
-    "pytest",
-    "sphinx",
-    "sphinx_rtd_theme",
-]
 
-[tool.setuptools.packages.find]
-include = ["tiptop_ipy*"]
-exclude = ["tests*", "docs*"]
+[build-system]
+requires = ["poetry-core>=2.2.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
 
-[tool.setuptools.package-data]
-tiptop_ipy = [
-    "defaults.yaml",
-    "instrument_templates/*.ini",
-    "instrument_templates/*.json",
-]
 
 [tool.pytest.ini_options]
 testpaths = ["tiptop_ipy/tests"]
+addopts = "--strict-markers -m 'not webtest'"
 markers = [
-    "network: tests that require network access to the ESO TIPTOP server",
+    "webtest: marks tests as requiring network (not run by default, select with '-m webtest')",
 ]
+
+[tool.coverage.report]
+omit = ["tiptop_ipy/tests/*", "docs/*"]

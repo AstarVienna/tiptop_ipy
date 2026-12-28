@@ -36,6 +36,7 @@ Major refactoring release.
 
 **Breaking changes:**
 
+- Python 3.12 or later is now required
 - ``TipTopConnection`` still works as an alias but ``TipTop`` is the new name
 - ``query_server()`` renamed to ``generate_psf()`` (returns ``TipTopResult`` instead of storing on instance)
 - ``make_yaml_from_ini()`` / ``make_ini_from_yaml()`` removed from ``utils``

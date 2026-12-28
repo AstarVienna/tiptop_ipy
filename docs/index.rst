@@ -1,7 +1,7 @@
 tiptop_ipy
 ==========
 
-A Python wrapper for the `TIPTOP <https://tiptopdoc.readthedocs.io/>`_
+A Python wrapper for the `TIPTOP <https://astro-tiptop-services.github.io/astro-tiptop-services/>`_
 adaptive optics PSF simulation service — designed for IPython and Jupyter
 workflows.
 

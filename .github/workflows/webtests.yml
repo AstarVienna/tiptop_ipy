@@ -1,0 +1,21 @@
+name: Webtests
+
+on:
+  pull_request:
+    branches:
+      - main
+    # Include ready_for_review, so these also run when a draft PR is marked ready
+    types: [opened, synchronize, reopened, ready_for_review]
+
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+jobs:
+  call-webtests:
+    name: Network tests
+    # Skip draft PRs to limit the load on the TIPTOP server
+    if: ${{ !github.event.pull_request.draft }}
+    uses: AstarVienna/DevOps/.github/workflows/webtests.yml@main
+    secrets: inherit
+    with:
+      python-versions: '["3.12", "3.14"]'

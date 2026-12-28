@@ -80,7 +80,7 @@ Strehl ratios, FWHM values, and coordinates are read from the PSF CUBE header ca
 Full documentation is available at [tiptop-ipy.readthedocs.io](https://tiptop-ipy.readthedocs.io).
 
 For details on the TIPTOP configuration parameters, see the
-[TIPTOP documentation](https://tiptopdoc.readthedocs.io/en/latest/parameterFile.html).
+[TIPTOP documentation](https://astro-tiptop-services.github.io/astro-tiptop-services/docs/orion/parameterfiles).
 
 For bug reports and feature requests, please use the
-[GitHub issues page](https://github.com/astronomyk/tiptop_ipy/issues).
+[GitHub issues page](https://github.com/AstarVienna/tiptop_ipy/issues).

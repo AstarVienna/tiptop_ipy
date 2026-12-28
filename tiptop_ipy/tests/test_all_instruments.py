@@ -3,7 +3,7 @@ Integration test: generate a PSF for every instrument template and verify
 that the returned FITS dimensions match the config.
 
 Run with:
-    pytest tiptop_ipy/tests/test_all_instruments.py --network -v -s
+    pytest tiptop_ipy/tests/test_all_instruments.py -m webtest -v -s
 """
 import time
 
@@ -13,31 +13,20 @@ from tiptop_ipy import TipTop
 
 ALL_INSTRUMENTS = TipTop.list_instruments()
 
-# Instruments that reference server-side FITS files the ESO server
-# doesn't have — these fail server-side, not a bug in our code.
-SERVER_UNSUPPORTED = {
-    "ANDES", "HARMONI_SCAO", "HarmoniLTAO_1", "HarmoniLTAO_2",
-    "HarmoniLTAO_3", "METIS", "MICADO_SCAO", "MICADO_SCAO_less_layers",
-    "MORFEO",
+# Instruments that currently fail on the default (University of Vienna) server.
+# These are skipped instead of xfailed, because failing jobs are slow and stay
+# in the server's queue. The weekly instrument status check still runs them.
+SERVER_FAILING = {
+    "MORFEO": "simulations currently fail on the server",
 }
 
-# MCAO instruments that cause the ESO server to reset the connection
-# (computation too heavy for the public endpoint).
-SERVER_FLAKY = {"MAVIS"}
 
-
-@pytest.mark.network
+@pytest.mark.webtest
 @pytest.mark.parametrize("instrument", ALL_INSTRUMENTS)
 def test_instrument_psf_dimensions(instrument):
     """Generate a PSF and check the FITS image dimensions match the config."""
-    if instrument in SERVER_UNSUPPORTED:
-        pytest.xfail(
-            f"{instrument} uses server-side data files not available on ESO"
-        )
-    if instrument in SERVER_FLAKY:
-        pytest.xfail(
-            f"{instrument} MCAO computation too heavy for ESO public endpoint"
-        )
+    if instrument in SERVER_FAILING:
+        pytest.skip(f"{instrument} {SERVER_FAILING[instrument]}")
 
     tt = TipTop(instrument)
 
